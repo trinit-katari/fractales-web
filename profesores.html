@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Nuestro Equipo - Fractales</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ffb7c5;       
+            --primary-dark: #ea9aa8;
+            --accent: #fff0f5;
+            --glass: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --text-main: #5a5a5a;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #fff0f5, #ffeef2, #e3f2fd, #f3e5f5);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            padding-top: 90px;
+            color: var(--text-main);
+        }
+
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--glass-border);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+        }
+        .nav-link-custom {
+            color: #666; font-weight: 500; margin-left: 20px;
+            transition: all 0.3s; display: flex; align-items: center; gap: 8px; text-decoration: none;
+        }
+        .nav-link-custom:hover { color: var(--primary-dark); transform: translateY(-2px); }
+
+        .teacher-card {
+            background: var(--glass);
+            border: 1px solid var(--glass-border);
+            border-radius: 25px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: all 0.4s;
+            height: 100%;
+            display: flex; flex-direction: column; align-items: center;
+            cursor: pointer; position: relative; overflow: hidden;
+        }
+        .teacher-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(255, 183, 197, 0.3); }
+
+        .avatar-wrapper { width: 130px; height: 130px; margin-bottom: 20px; position: relative; z-index: 2; }
+        .avatar-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 5px solid white; box-shadow: 0 8px 20px rgba(255, 183, 197, 0.3); transition: transform 0.3s; background-color: #fff; }
+        .teacher-card:hover .avatar-img { transform: scale(1.05) rotate(3deg); }
+
+        .specialty-badge { background: #fff; color: var(--primary-dark); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1.5px; padding: 6px 16px; border-radius: 20px; font-weight: 600; margin-bottom: 15px; display: inline-block; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .modal-hero {
+            background: linear-gradient(180deg, #fff0f5 0%, #ffffff 100%);
+            padding: 50px 20px 30px 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .modal-profile-img {
+            width: 240px; 
+            height: 240px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 8px solid white;
+            box-shadow: 0 15px 40px rgba(255, 183, 197, 0.4); 
+            margin-bottom: 20px;
+            transition: transform 0.3s;
+        }
+        .modal-profile-img:hover { transform: scale(1.02); }
+
+        .btn-close-custom {
+            position: absolute;
+            top: 20px; right: 20px;
+            background-color: white;
+            border-radius: 50%;
+            padding: 12px;
+            opacity: 1;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            z-index: 10;
+            transition: 0.2s;
+        }
+        .btn-close-custom:hover { transform: rotate(90deg); background-color: #f8f9fa; }
+
+        .course-tag {
+            background: var(--accent);
+            color: var(--primary-dark);
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            text-decoration: none;
+            transition: 0.2s;
+            border: 1px solid transparent;
+            display: inline-block;
+            margin: 5px;
+            cursor: pointer;
+        }
+        .course-tag:hover {
+            background: var(--primary); color: white;
+            transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255, 183, 197, 0.4);
+        }
+
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg fixed-top glass-nav">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="dashboard.html" style="color: var(--primary-dark); font-size: 1.5rem;">
+                <span style="font-size: 1.8rem;">🌸</span> Fractales
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item"><a class="nav-link-custom" href="dashboard.html"><i class="bi bi-grid-fill"></i> Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link-custom" href="cursos.html"><i class="bi bi-compass"></i> Cursos</a></li>
+                    <li class="nav-item ms-3"><a href="dashboard.html" class="btn btn-outline-secondary rounded-pill px-4 btn-sm border-0" style="background: white;"><i class="bi bi-arrow-left"></i> Volver</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5" style="margin-top: 50px;">
+        <div class="text-center mb-5">
+            <h1 class="fw-bold display-5 text-secondary">Nuestros <span style="color: var(--primary-dark);">Guías</span></h1>
+            <p class="text-muted lead">Haz clic en su tarjeta para ver perfil completo y clases.</p>
+        </div>
+
+        <div class="row g-4 justify-content-center" id="teachers-container">
+            <div class="text-center py-5"><div class="spinner-border text-danger" style="color:var(--primary)!important"></div></div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                
+                <button type="button" class="btn-close btn-close-custom" data-bs-dismiss="modal" aria-label="Close"></button>
+
+                <div class="modal-hero">
+                    <img src="" id="modal-img" class="modal-profile-img">
+                    <h2 class="fw-bold mb-1 display-6" id="modal-name" style="color: #444;"></h2>
+                    <div id="modal-specialty" class="specialty-badge mb-0 shadow-sm" style="font-size: 0.9rem; padding: 8px 20px;"></div>
+                </div>
+
+                <div class="modal-body p-5">
+                    <div class="row justify-content-center">
+                        <div class="col-lg-10">
+                            
+                            <h5 class="text-start text-secondary fw-bold mb-3 border-bottom pb-2"><i class="bi bi-person-lines-fill me-2"></i>Sobre mí</h5>
+                            <p class="text-start text-muted fs-5" id="modal-bio" style="line-height: 1.8; font-weight: 300;"></p>
+
+                            <h5 class="text-start text-secondary fw-bold mt-5 mb-3 border-bottom pb-2"><i class="bi bi-journal-bookmark me-2"></i>Clases que imparto</h5>
+                            <p class="text-muted small mb-3">Haz clic en una clase para ver horarios e inscribirte:</p>
+                            
+                            <div id="modal-courses" class="text-start d-flex flex-wrap gap-2">
+                                </div>
+
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="modal-footer justify-content-center pb-4 border-0">
+                    <button type="button" class="btn btn-light rounded-pill px-5 border" data-bs-dismiss="modal">Cerrar Perfil</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfem6YUyoAKQXxgVeojumMIexFeQqOlso",
+            authDomain: "fractalesconnection.firebaseapp.com",
+            projectId: "fractalesconnection",
+            storageBucket: "fractalesconnection.firebasestorage.app",
+            messagingSenderId: "375441185334",
+            appId: "1:375441185334:web:2edb8775256080766e9697",
+            measurementId: "G-J3MF94VTQV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        
+        let loadedTeachers = [];
+
+        async function loadTeachers() {
+            const container = document.getElementById('teachers-container');
+            try {
+                const querySnapshot = await getDocs(collection(db, "teachers"));
+                container.innerHTML = ''; 
+
+                if (querySnapshot.empty) {
+                    container.innerHTML = '<p class="text-center text-muted">No hay docentes registrados.</p>';
+                    return;
+                }
+
+                querySnapshot.forEach(doc => {
+                    const t = doc.data();
+                    loadedTeachers.push(t); 
+                    
+                    const name = t.name || "Docente";
+                    const bio = t.bio || "";
+                    const img = t.imageUrl || "https://placehold.co/400";
+                    const spec = t.specialty || "Instructor";
+                    const tIndex = loadedTeachers.length - 1;
+
+                    const html = `
+                    <div class="col-md-6 col-lg-4 col-xl-3">
+                        <div class="teacher-card" onclick="window.openProfile(${tIndex})">
+                            <div class="avatar-wrapper">
+                                <img src="${img}" class="avatar-img">
+                            </div>
+                            <div class="specialty-badge shadow-sm">${spec}</div>
+                            <h4 class="fw-bold mb-2" style="color: #555;">${name}</h4>
+                            <p class="text-muted small px-2">${cortarTexto(bio, 90)}</p>
+                            <div class="mt-auto pt-3">
+                                <span class="btn btn-sm btn-outline-danger rounded-pill px-3" style="border-color:var(--primary); color:var(--primary-dark);">Ver Perfil Completo</span>
+                            </div>
+                        </div>
+                    </div>`;
+                    container.innerHTML += html;
+                });
+
+            } catch (error) {
+                console.error(error);
+                container.innerHTML = '<p class="text-danger text-center">Error cargando datos.</p>';
+            }
+        }
+
+        function cortarTexto(txt, max) {
+            return txt.length > max ? txt.substring(0, max) + "..." : txt;
+        }
+
+        window.openProfile = (index) => {
+            const teacher = loadedTeachers[index];
+            const modal = new bootstrap.Modal(document.getElementById('profileModal'));
+
+            document.getElementById('modal-img').src = teacher.imageUrl || "https://placehold.co/400";
+            document.getElementById('modal-name').textContent = teacher.name;
+            document.getElementById('modal-specialty').textContent = teacher.specialty || "Instructor";
+            document.getElementById('modal-bio').textContent = teacher.bio || "Sin biografía detallada.";
+
+            const coursesContainer = document.getElementById('modal-courses');
+            coursesContainer.innerHTML = '';
+
+            if(teacher.courses && Array.isArray(teacher.courses) && teacher.courses.length > 0) {
+                teacher.courses.forEach(curso => {
+                    const link = document.createElement('a');
+                    link.className = 'course-tag';
+                    link.innerHTML = `<i class="bi bi-stars"></i> ${curso}`;
+                    link.href = `cursos.html?q=${encodeURIComponent(curso)}`;
+                    coursesContainer.appendChild(link);
+                });
+            } else {
+                coursesContainer.innerHTML = '<p class="text-muted fst-italic">No tiene cursos asignados actualmente.</p>';
+            }
+
+            modal.show();
+        };
+
+        loadTeachers();
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

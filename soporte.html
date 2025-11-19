@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Soporte Técnico</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .support-box { max-width: 600px; margin: 40px auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; }
+        .form-group input, .form-group textarea { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; box-sizing: border-box;}
+        .form-group textarea { height: 120px; resize: vertical; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-container">
+            <div class="logo"><h1>💬 Mesa de Ayuda</h1></div>
+            <a href="dashboard.html" style="text-decoration: none; color: #333;">← Volver</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="support-box">
+            <h2>Crear Ticket de Soporte</h2>
+            <p style="margin-bottom: 20px; color: #666;">¿Problemas con tu cuenta o pagos? Escríbenos.</p>
+            
+            <form id="supportForm">
+                <div class="form-group">
+                    <label>Asunto</label>
+                    <input type="text" id="subject" placeholder="Ej: No puedo ver mis cursos, no se registró, etc" required>
+                </div>
+                <div class="form-group">
+                    <label>Mensaje</label>
+                    <textarea id="message" placeholder="Describe tu problema..." required></textarea>
+                </div>
+                <button type="submit" class="btn-submit" style="width:100%; padding:15px; background:#0056b3; color:white; border:none; border-radius:8px; cursor:pointer;">Enviar Ticket</button>
+            </form>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+          const firebaseConfig = {
+    apiKey: "AIzaSyBfem6YUyoAKQXxgVeojumMIexFeQqOlso",
+    authDomain: "fractalesconnection.firebaseapp.com",
+    projectId: "fractalesconnection",
+    storageBucket: "fractalesconnection.firebasestorage.app",
+    messagingSenderId: "375441185334",
+    appId: "1:375441185334:web:2edb8775256080766e9697",
+    measurementId: "G-J3MF94VTQV"
+  };
+
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        document.getElementById('supportForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const user = auth.currentUser;
+            
+            if(!user) {
+                alert("Debes estar logueado para enviar tickets.");
+                return;
+            }
+
+            const subject = document.getElementById('subject').value;
+            const message = document.getElementById('message').value;
+
+            try {
+                await addDoc(collection(db, "tickets"), {
+                    uid: user.uid,
+                    email: user.email, 
+                    asunto: subject,
+                    mensaje: message,
+                    fecha: new Date(),
+                    estado: "abierto"
+                });
+                alert("Ticket enviado. Te responderemos a tu correo.");
+                document.getElementById('supportForm').reset();
+            } catch (error) {
+                console.error(error);
+                alert("Error enviando ticket.");
+            }
+        });
+    </script>
+</body>
+</html>

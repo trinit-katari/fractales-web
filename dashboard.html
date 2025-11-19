@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Fractales Connection</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ffb7c5;
+            --primary-dark: #ea9aa8;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #fff0f5, #ffeef2, #e3f2fd, #f3e5f5);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            padding-top: 90px;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+     
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+        }
+        .nav-link { color: #666 !important; font-weight: 500; transition: 0.3s; }
+        .nav-link:hover { color: var(--primary-dark) !important; transform: translateY(-2px); }
+
+        .dashboard-card {
+            background: var(--glass);
+            border: none;
+            border-radius: 25px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
+            height: 100%;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 35px rgba(255, 183, 197, 0.3);
+        }
+        .icon-box { font-size: 3rem; margin-bottom: 15px; display: block; }
+
+        .role-section { display: none; margin-bottom: 40px; animation: fadeInUp 0.6s; }
+        .card-admin { border-bottom: 4px solid #c2185b; }
+        .card-docente { border-bottom: 4px solid #ef6c00; }
+
+        .notice-board {
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 25px;
+            padding: 30px;
+            margin-bottom: 40px;
+            border: 1px solid white;
+        }
+        .notice-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.03);
+            animation: fadeInUp 0.5s;
+            position: relative;
+        }
+        .notice-global { border-left-color: #9c27b0; }
+        .notice-course { border-left-color: #2196f3; }
+        .notice-role { border-left-color: #ff9800; }
+        
+        .notice-badge {
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 1px;
+            background: #eee; padding: 4px 8px; border-radius: 10px;
+            color: #666; float: right; margin-left: 10px;
+        }
+
+        .fab-support {
+            position: fixed;
+            bottom: 30px; right: 30px;
+            background: white;
+            color: var(--primary-dark);
+            width: 60px; height: 60px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 10px 25px rgba(255, 183, 197, 0.5);
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 1000;
+            text-decoration: none;
+            border: 2px solid white;
+        }
+        .fab-support:hover {
+            transform: scale(1.1) rotate(15deg);
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 15px 35px rgba(255, 183, 197, 0.7);
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        #loader {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #fff0f5; z-index: 9999; display: flex;
+            justify-content: center; align-items: center; flex-direction: column;
+        }
+        .custom-spinner {
+            width: 50px; height: 50px; border: 5px solid #fff;
+            border-top: 5px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+    <div id="loader">
+        <div class="custom-spinner"></div>
+        <p style="margin-top: 15px; color: #888;">Conectando con el espacio...</p>
+    </div>
+
+    <nav class="navbar navbar-expand-lg fixed-top glass-nav">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#" style="color: var(--primary-dark);">
+                <span style="font-size: 1.5rem;">🌸</span> Fractales
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center gap-3">
+                    <li class="nav-item"><span class="badge bg-light text-secondary rounded-pill px-3 py-2" id="user-role-badge">Rol</span></li>
+                    <li class="nav-item"><button id="btn-logout" class="btn btn-outline-danger rounded-pill btn-sm px-4">Salir</button></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="text-center mb-5" style="animation: fadeInUp 0.8s;">
+            <h1 class="fw-bold display-5 text-secondary">Hola, <span id="user-name" style="color: var(--primary-dark);">Usuario</span></h1>
+            <p class="text-muted lead">Bienvenido a tu panel de control.</p>
+        </div>
+
+        <div class="notice-board shadow-sm">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="fw-bold text-secondary"><i class="bi bi-megaphone-fill text-warning me-2"></i>Novedades</h3>
+                
+                <button id="btn-create-notice" class="btn btn-primary rounded-pill btn-sm px-4" style="display:none;" onclick="toggleNoticeForm()">
+                    <i class="bi bi-plus-lg"></i> Crear Aviso
+                </button>
+            </div>
+
+            <div id="notice-form-container" class="mb-4 p-4 bg-white rounded shadow-sm" style="display:none; border: 1px solid var(--primary);">
+                <h6 class="text-secondary fw-bold mb-3">Nuevo Comunicado:</h6>
+                
+                <input type="text" id="notice-title" class="form-control mb-2 rounded-pill" placeholder="Título del aviso...">
+                <textarea id="notice-content" class="form-control mb-3 rounded-4" rows="2" placeholder="Escribe tu mensaje aquí..."></textarea>
+                
+                <div class="row g-2 align-items-center">
+                    <div class="col-md-4">
+                        <select id="notice-target" class="form-select rounded-pill" onchange="handleTargetChange()">
+                            <option value="todos">🌍 Para: Todos</option>
+                            <option value="alumno">🎓 Para: Todos los Alumnos</option>
+                            <option value="docente">🍎 Para: Todos los Docentes</option>
+                            <option value="curso">📚 Para: Curso Específico...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-4" id="course-select-wrapper" style="display:none;">
+                        <select id="notice-course-id" class="form-select rounded-pill">
+                            <option value="" disabled selected>Cargando cursos...</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-4 text-end">
+                        <button onclick="postNotice()" class="btn btn-success rounded-pill px-4 w-100">Publicar Aviso</button>
+                    </div>
+                </div>
+                <div id="course-error-msg" class="text-danger small mt-2" style="display:none;"></div>
+            </div>
+
+            <div id="notices-list">
+                <p class="text-center text-muted py-3">Buscando notificaciones...</p>
+            </div>
+        </div>
+
+        <div id="admin-section" class="role-section">
+            <h5 class="text-muted mb-3 ms-2">🛡️ Administración</h5>
+            <div class="row g-4">
+                <div class="col-md-4" onclick="window.location.href='admin-users.html'">
+                    <div class="dashboard-card card-admin">
+                        <span class="icon-box">👥</span>
+                        <h4>Usuarios</h4>
+                        <p class="text-muted small">Gestionar permisos</p>
+                    </div>
+                </div>
+                <div class="col-md-4" onclick="window.location.href='asignar_salas.html'">
+                    <div class="dashboard-card card-admin">
+                        <span class="icon-box">🏢</span>
+                        <h4>Salas</h4>
+                        <p class="text-muted small">Asignar espacios</p>
+                    </div>
+                </div>
+                <div class="col-md-4" onclick="window.location.href='asignar_random.html'">
+                    <div class="dashboard-card card-admin">
+                        <span class="icon-box">🎲</span>
+                        <h4>Cursos Random</h4>
+                        <p class="text-muted small">Script de prueba</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="docente-section" class="role-section">
+            <h5 class="text-muted mb-3 ms-2">🎓 Panel Docente</h5>
+            <div class="row g-4">
+                <div class="col-md-6" onclick="window.location.href='mis-cursos.html'">
+                    <div class="dashboard-card card-docente">
+                        <span class="icon-box">📂</span>
+                        <h4>Gestión de Cursos</h4>
+                        <p class="text-muted small">Subir material y avisos</p>
+                    </div>
+                </div>
+                <div class="col-md-6" onclick="window.location.href='agenda.html'">
+                    <div class="dashboard-card card-docente">
+                        <span class="icon-box">📅</span>
+                        <h4>Mi Agenda</h4>
+                        <p class="text-muted small">Ver horarios y salas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-5" style="animation: fadeInUp 1s;">
+            <h5 class="text-muted mb-3 ms-2">✨ Mi Espacio</h5>
+            <div class="row g-4">
+                <div class="col-md-3 col-6" onclick="window.location.href='mis-cursos.html'">
+                    <div class="dashboard-card">
+                        <span class="icon-box">🧘‍♀️</span>
+                        <h5>Mis Cursos</h5>
+                        <p class="text-muted small">Material y Aula</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6" onclick="window.location.href='cursos.html'">
+                    <div class="dashboard-card">
+                        <span class="icon-box">📝</span>
+                        <h5>Inscribir Cursos</h5>
+                        <p class="text-muted small">Oferta Académica</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6" onclick="window.location.href='agenda.html'">
+                    <div class="dashboard-card">
+                        <span class="icon-box">📅</span>
+                        <h5>Agenda</h5>
+                        <p class="text-muted small">Horarios</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6" onclick="window.location.href='profesores.html'">
+                    <div class="dashboard-card">
+                        <span class="icon-box">🎓</span>
+                        <h5>Profesores</h5>
+                        <p class="text-muted small">Nuestro equipo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="text-center pb-5">
+            <p class="text-muted small opacity-75">
+                Fractales Connection © 2025
+            </p>
+        </div>
+
+    </div>
+
+    <a href="soporte.html" class="fab-support" title="Soporte y Ayuda">
+        <i class="bi bi-life-preserver"></i>
+    </a>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, getDoc, collection, addDoc, query, orderBy, onSnapshot, getDocs } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfem6YUyoAKQXxgVeojumMIexFeQqOlso",
+            authDomain: "fractalesconnection.firebaseapp.com",
+            projectId: "fractalesconnection",
+            storageBucket: "fractalesconnection.firebasestorage.app",
+            messagingSenderId: "375441185334",
+            appId: "1:375441185334:web:2edb8775256080766e9697",
+            measurementId: "G-J3MF94VTQV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        let currentUserRole = 'alumno';
+        let currentUserName = '';
+        let currentUserId = '';
+        let myEnrolledCourseIds = [];
+
+        onAuthStateChanged(auth, async (user) => {
+            const loader = document.getElementById('loader');
+            if (user) {
+                currentUserId = user.uid;
+                try {
+                    const docSnap = await getDoc(doc(db, "users", user.uid));
+                    if (docSnap.exists()) {
+                        const data = docSnap.data();
+                        currentUserRole = data.rol || 'alumno';
+                        currentUserName = data.nombre || user.email;
+
+                        document.getElementById('user-name').textContent = currentUserName;
+                        document.getElementById('user-role-badge').textContent = currentUserRole.toUpperCase();
+                        
+                        if (currentUserRole === 'admin') {
+                            document.getElementById('admin-section').style.display = 'block';
+                            document.getElementById('docente-section').style.display = 'block';
+                            document.getElementById('btn-create-notice').style.display = 'inline-block';
+                        } else if (currentUserRole === 'docente') {
+                            document.getElementById('docente-section').style.display = 'block';
+                            document.getElementById('btn-create-notice').style.display = 'inline-block';
+                        }
+
+                        if (currentUserRole === 'alumno') {
+                            const inscripSnap = await getDocs(collection(db, "users", user.uid, "inscripciones"));
+                            inscripSnap.forEach(d => {
+                                const val = d.data().courseId || d.data().curso; 
+                                if(val) myEnrolledCourseIds.push(val);
+                            });
+                        }
+
+                        if (currentUserRole !== 'alumno') {
+                            loadCoursesForForm();
+                        }
+
+                        listenToNotices();
+                    }
+                } catch (e) { console.error(e); }
+                loader.style.display = 'none';
+            } else {
+                window.location.href = "index.html";
+            }
+        });
+
+        async function loadCoursesForForm() {
+            const select = document.getElementById('notice-course-id');
+            const errorMsg = document.getElementById('course-error-msg');
+            select.innerHTML = '<option value="" disabled selected>Cargando...</option>';
+            try {
+                const snap = await getDocs(collection(db, "courses"));
+                select.innerHTML = '<option value="" disabled selected>Selecciona el curso...</option>';
+                if (snap.empty) {
+                    select.innerHTML = '<option value="" disabled>No hay cursos</option>';
+                    return;
+                }
+                snap.forEach(doc => {
+                    const data = doc.data();
+                    const opt = document.createElement('option');
+                    opt.value = doc.id; 
+                    opt.text = data.title || data.nombre || "Curso sin nombre"; 
+                    select.appendChild(opt);
+                });
+            } catch (e) { 
+                console.error(e);
+                select.innerHTML = '<option value="" disabled>Error al cargar</option>';
+                errorMsg.style.display = 'block';
+                errorMsg.textContent = "⚠️ Error cargando cursos (Revisa consola)";
+            }
+        }
+
+        window.toggleNoticeForm = () => {
+            const form = document.getElementById('notice-form-container');
+            form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        };
+
+        window.handleTargetChange = () => {
+            const target = document.getElementById('notice-target').value;
+            const wrapper = document.getElementById('course-select-wrapper');
+            wrapper.style.display = target === 'curso' ? 'block' : 'none';
+        };
+
+        window.postNotice = async () => {
+            const title = document.getElementById('notice-title').value;
+            const msg = document.getElementById('notice-content').value;
+            const targetType = document.getElementById('notice-target').value;
+            let targetId = null;
+            let targetName = null;
+
+            if (targetType === 'curso') {
+                const select = document.getElementById('notice-course-id');
+                if(!select.value) return alert("Selecciona un curso.");
+                targetId = select.value;
+                targetName = select.options[select.selectedIndex].text;
+            }
+
+            if(!title || !msg) return alert("Completa los campos.");
+
+            try {
+                await addDoc(collection(db, "avisos"), {
+                    titulo: title, mensaje: msg, target: targetType,
+                    targetId: targetId, targetName: targetName,
+                    autor: currentUserName, fecha: new Date()
+                });
+                document.getElementById('notice-title').value = '';
+                document.getElementById('notice-content').value = '';
+                document.getElementById('notice-form-container').style.display = 'none';
+            } catch (e) { alert("Error al publicar"); }
+        };
+
+        function listenToNotices() {
+            const noticesDiv = document.getElementById('notices-list');
+            const q = query(collection(db, "avisos"), orderBy("fecha", "desc"));
+
+            onSnapshot(q, (snapshot) => {
+                noticesDiv.innerHTML = '';
+                if(snapshot.empty) { noticesDiv.innerHTML = '<p class="text-center text-muted small">Sin novedades.</p>'; return; }
+
+                snapshot.forEach((doc) => {
+                    const av = doc.data();
+                    let showIt = false;
+                    if (currentUserRole === 'admin') showIt = true;
+                    else if (av.target === 'todos') showIt = true;
+                    else if (av.target === currentUserRole) showIt = true;
+                    else if (av.target === 'curso') {
+                        if (currentUserRole === 'docente') showIt = true;
+                        else if (currentUserRole === 'alumno' && myEnrolledCourseIds.includes(av.targetId)) showIt = true;
+                    }
+
+                    if (showIt) {
+                        let dateStr = "Hoy";
+                        if(av.fecha?.toDate) dateStr = av.fecha.toDate().toLocaleDateString();
+                        let borderClass = 'notice-global';
+                        let badgeText = `Para: ${av.target}`;
+                        if (av.target === 'curso') { borderClass = 'notice-course'; badgeText = `Curso: ${av.targetName}`; }
+                        else if (av.target === 'alumno' || av.target === 'docente') { borderClass = 'notice-role'; }
+
+                        const html = `
+                        <div class="notice-item ${borderClass}">
+                            <span class="notice-badge">${dateStr} | ${badgeText}</span>
+                            <h5 class="fw-bold text-dark mb-1">${av.titulo}</h5>
+                            <p class="text-muted mb-1 small fst-italic">De: ${av.autor}</p>
+                            <p class="mb-0 mt-2 text-dark">${av.mensaje}</p>
+                        </div>`;
+                        noticesDiv.innerHTML += html;
+                    }
+                });
+            });
+        }
+
+        document.getElementById('btn-logout').addEventListener('click', () => signOut(auth).then(() => window.location.href = "index.html"));
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

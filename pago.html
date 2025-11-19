@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pasarela de Pago - Fractales</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ffb7c5;
+            --primary-dark: #ea9aa8;
+            --glass: rgba(255, 255, 255, 0.9);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(-45deg, #fff0f5, #ffeef2, #e3f2fd, #f3e5f5);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            padding-top: 80px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(255,255,255,0.5);
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+        }
+
+        .payment-card {
+            background: var(--glass);
+            border-radius: 25px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 500px;
+            border: 1px solid white;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        .summary-box {
+            background: linear-gradient(135deg, #fff, #fff0f5);
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 5px solid var(--primary);
+            margin-bottom: 30px;
+        }
+
+        .form-control {
+            border-radius: 15px;
+            padding: 12px;
+            border: 1px solid #eee;
+            background: rgba(255,255,255,0.8);
+        }
+        .form-control:focus { box-shadow: 0 0 0 3px rgba(255, 183, 197, 0.3); border-color: var(--primary); }
+
+        .btn-pay {
+            background: var(--primary); color: white; border: none;
+            border-radius: 50px; padding: 15px; font-weight: 600; width: 100%;
+            font-size: 1.1rem; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(255, 183, 197, 0.4);
+        }
+        .btn-pay:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .credit-card-visual {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-expand-lg glass-nav">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#" style="color: var(--primary-dark);">
+                <span style="font-size: 1.5rem;">🌸</span> Fractales
+            </a>
+            <a href="cursos.html" class="btn btn-sm btn-outline-secondary rounded-pill px-3 border-0" style="background:white">Cancelar</a>
+        </div>
+    </nav>
+
+    <div class="payment-card">
+        <h2 class="fw-bold text-secondary text-center mb-4">Finalizar Inscripción</h2>
+        
+        <div class="summary-box">
+            <h5 class="fw-bold text-dark mb-1" id="pay-title">Cargando curso...</h5>
+            <p class="text-muted small mb-2"><i class="bi bi-clock"></i> <span id="pay-schedule">...</span></p>
+            <hr>
+            <div class="d-flex justify-content-between align-items-center">
+                <span class="text-secondary">Total a pagar:</span>
+                <span class="fs-4 fw-bold text-dark" id="pay-price">$0</span>
+            </div>
+        </div>
+
+        <form id="payment-form">
+            <div class="mb-3">
+                <label class="small text-muted ms-2">Titular de la tarjeta</label>
+                <input type="text" class="form-control" placeholder="Como aparece en la tarjeta" required>
+            </div>
+            
+            <div class="mb-3">
+                <label class="small text-muted ms-2">Número de tarjeta</label>
+                <div class="position-relative">
+                    <input type="text" class="form-control" placeholder="0000 0000 0000 0000" maxlength="19" required>
+                    <i class="bi bi-credit-card position-absolute top-50 end-0 translate-middle-y me-3 text-muted"></i>
+                </div>
+            </div>
+
+            <div class="row g-2 mb-4">
+                <div class="col-6">
+                    <label class="small text-muted ms-2">Vencimiento</label>
+                    <input type="text" class="form-control" placeholder="MM/AA" maxlength="5" required>
+                </div>
+                <div class="col-6">
+                    <label class="small text-muted ms-2">CVC</label>
+                    <input type="password" class="form-control" placeholder="123" maxlength="3" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-pay" id="btn-confirm">
+                Pagar e Inscribirse
+            </button>
+        </form>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, collection, addDoc, doc, getDoc, updateDoc, increment } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfem6YUyoAKQXxgVeojumMIexFeQqOlso",
+            authDomain: "fractalesconnection.firebaseapp.com",
+            projectId: "fractalesconnection",
+            storageBucket: "fractalesconnection.firebasestorage.app",
+            messagingSenderId: "375441185334",
+            appId: "1:375441185334:web:2edb8775256080766e9697",
+            measurementId: "G-J3MF94VTQV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        
+        let currentUser = null;
+
+
+        const params = new URLSearchParams(window.location.search);
+        const courseId = params.get('id');
+        const courseTitle = params.get('title');
+        const courseSchedule = params.get('schedule');
+        const coursePrice = params.get('price');
+
+
+        if (!courseId) {
+            alert("No se seleccionó ningún curso.");
+            window.location.href = 'cursos.html';
+        }
+
+
+        document.getElementById('pay-title').textContent = courseTitle;
+        document.getElementById('pay-schedule').textContent = courseSchedule;
+        document.getElementById('pay-price').textContent = "$" + Number(coursePrice).toLocaleString('es-CL');
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                currentUser = user;
+            } else {
+                window.location.href = 'index.html';
+            }
+        });
+
+        document.getElementById('payment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const btn = document.getElementById('btn-confirm');
+            btn.innerHTML = '<div class="spinner-border spinner-border-sm"></div> Procesando...';
+            btn.disabled = true;
+
+            try {
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                await addDoc(collection(db, "users", currentUser.uid, "inscripciones"), {
+                    courseId: courseId,
+                    courseTitle: courseTitle,
+                    schedule: courseSchedule,
+                    price: Number(coursePrice),
+                    status: "activo", 
+                    paymentMethod: "Tarjeta de Crédito",
+                    enrolledAt: new Date()
+                });
+
+            
+                try {
+                    const courseRef = doc(db, "courses", courseId);
+                    await updateDoc(courseRef, {
+                        available: increment(-1)
+                    });
+                } catch (err) {
+                    console.warn("No se pudo descontar cupo automáticamente (revise permisos)", err);
+                }
+
+               
+                alert("¡Pago realizado con éxito! \nBienvenido/a al curso.");
+                window.location.href = "mis-cursos.html"; 
+
+            } catch (error) {
+                console.error(error);
+                alert("Hubo un error al procesar la inscripción: " + error.message);
+                btn.innerHTML = 'Intentar de nuevo';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
+
+:root {
+    --primary-pink: #ffb7c5;    
+    --dark-pink: #e090a0;      
+    --bg-pink: #fff0f5;          
+    --text-dark: #5a5a5a;         
+    --text-light: #888888;
+    --white: #ffffff;
+    --glass-border: rgba(255, 255, 255, 0.6);
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--bg-pink);
+    color: var(--text-dark);
+    font-weight: 300;
+    overflow-x: hidden;
+}
+
+
+.btn-primary {
+    background-color: var(--primary-pink);
+    border-color: var(--primary-pink);
+    color: white;
+    border-radius: 30px; 
+    padding: 10px 30px;
+    font-weight: 500;
+    box-shadow: 0 4px 15px rgba(255, 183, 197, 0.4);
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background-color: var(--dark-pink);
+    border-color: var(--dark-pink);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 183, 197, 0.6);
+}
+
+.form-control {
+    border-radius: 15px;
+    border: 1px solid #eee;
+    padding: 12px 20px;
+    background-color: rgba(255, 255, 255, 0.9);
+    font-size: 0.95rem;
+}
+
+.form-control:focus {
+    border-color: var(--primary-pink);
+    box-shadow: 0 0 0 0.25rem rgba(255, 183, 197, 0.25);
+}
+
+
+.card {
+    border: 1px solid white;
+    border-radius: 25px;
+    box-shadow: 0 10px 30px rgba(225, 190, 200, 0.15);
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border: none;
+}
+
+
+.navbar {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.03);
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    font-weight: 600;
+    color: var(--dark-pink) !important;
+    letter-spacing: 1px;
+}
+
+
+.text-pink { color: var(--dark-pink); }
+.bg-white-soft { background-color: var(--white); }
+.rounded-xl { border-radius: 25px; }
+
+.page-loader {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--bg-pink); z-index: 9999;
+    display: flex; justify-content: center; align-items: center;
+}

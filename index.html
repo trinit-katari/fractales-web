@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso - Fractales Connection</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #ffb7c5;
+            --primary-dark: #ea9aa8;
+            --text-dark: #5a5a5a;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+
+            background: linear-gradient(-45deg, #fff0f5, #ffeef2, #e3f2fd, #f3e5f5);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.05);
+            border-radius: 30px;
+            padding: 40px;
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        h2 { color: var(--text-dark); font-weight: 600; }
+        p { color: #888; }
+
+        .form-control {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 12px 15px;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 183, 197, 0.2);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border: none;
+            border-radius: 50px;
+            padding: 12px;
+            font-weight: 600;
+            width: 100%;
+            transition: 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 183, 197, 0.4);
+        }
+
+        .link-toggle {
+            color: var(--primary-dark);
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.5s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="glass-card fade-in">
+        
+        <div id="login-view">
+            <div class="text-center mb-4">
+                <div class="logo-icon">🌸</div>
+                <h2>¡Hola!</h2>
+                <p>Ingresa a Fractales Connection</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="mb-3">
+                    <input type="email" id="login-email" class="form-control" placeholder="Correo Electrónico" required>
+                </div>
+                <div class="mb-4">
+                    <input type="password" id="login-password" class="form-control" placeholder="Contraseña" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Iniciar Sesión</button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="small">¿No tienes cuenta? <a id="btn-show-register" class="link-toggle">Regístrate</a></p>
+                <a id="btn-forgot-pass" class="small text-secondary text-decoration-none" style="cursor:pointer;">¿Olvidaste tu contraseña?</a>
+            </div>
+        </div>
+
+        <div id="register-view" class="hidden">
+            <div class="text-center mb-4">
+                <div class="logo-icon">✨</div>
+                <h2>Crear Cuenta</h2>
+                <p>Únete a Fractales Connection</p>
+            </div>
+
+            <form id="registerForm">
+                <div class="mb-3">
+                    <input type="text" id="reg-name" class="form-control" placeholder="Nombre Completo" required>
+                </div>
+                <div class="mb-3">
+                    <input type="email" id="reg-email" class="form-control" placeholder="Correo Electrónico" required>
+                </div>
+                <div class="mb-3">
+                    <input type="password" id="reg-password" class="form-control" placeholder="Contraseña" required>
+                </div>
+                <div class="mb-4">
+                    <input type="password" id="reg-confirm" class="form-control" placeholder="Confirmar Contraseña" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Registrarse</button>
+            </form>
+
+            <div class="text-center mt-4">
+                <p class="small">¿Ya tienes cuenta? <a id="btn-show-login" class="link-toggle">Inicia Sesión</a></p>
+            </div>
+        </div>
+
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyBfem6YUyoAKQXxgVeojumMIexFeQqOlso",
+            authDomain: "fractalesconnection.firebaseapp.com",
+            projectId: "fractalesconnection",
+            storageBucket: "fractalesconnection.firebasestorage.app",
+            messagingSenderId: "375441185334",
+            appId: "1:375441185334:web:2edb8775256080766e9697",
+            measurementId: "G-J3MF94VTQV"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+
+        const loginView = document.getElementById('login-view');
+        const registerView = document.getElementById('register-view');
+
+        document.getElementById('btn-show-register').addEventListener('click', () => {
+            loginView.classList.add('hidden');
+            registerView.classList.remove('hidden');
+            registerView.classList.add('fade-in');
+        });
+
+        document.getElementById('btn-show-login').addEventListener('click', () => {
+            registerView.classList.add('hidden');
+            loginView.classList.remove('hidden');
+            loginView.classList.add('fade-in');
+        });
+
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if (pass !== confirm) return alert("Las contraseñas no coinciden");
+
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
+                await setDoc(doc(db, "users", userCredential.user.uid), {
+                    nombre: name, email: email, rol: "alumno", fechaRegistro: new Date()
+                });
+                alert("¡Bienvenido/a! Cuenta creada.");
+                window.location.href = "dashboard.html";
+            } catch (error) {
+                console.error(error);
+                alert("Error: " + error.message);
+            }
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, pass);
+                const userDoc = await getDoc(doc(db, "users", userCredential.user.uid));
+                
+                if (userDoc.exists()) {
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert("Error de integridad: Usuario sin perfil.");
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Credenciales incorrectas.");
+            }
+        });
+
+        document.getElementById('btn-forgot-pass').addEventListener('click', async () => {
+            const email = prompt("Ingresa tu correo para recuperar:");
+            if(email) {
+                try {
+                    await sendPasswordResetEmail(auth, email);
+                    alert("Revisa tu correo.");
+                } catch (e) { alert(e.message); }
+            }
+        });
+    </script>
+</body>
+</html>
